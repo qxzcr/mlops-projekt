@@ -1,0 +1,27 @@
+# Sekrety - nigdy w repozytorium (wzor zmiennych: .env.example)
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Artefakty lokalne MLflow / Optuna / ewaluacji
+mlruns/
+mlartifacts/
+mlflow.db
+optuna.db
+metrics.json
+best_params.json
+
+# Dane (wersjonowane przez DVC)
+/data/*
+!/data/.gitkeep
+
+# IDE / system
+.vscode/
+.idea/
+.DS_Store

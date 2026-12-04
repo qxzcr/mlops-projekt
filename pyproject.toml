@@ -1,0 +1,20 @@
+[project]
+name = "mlops-projekt"
+version = "1.0.0"
+description = "Klasyfikator raka piersi - projekt semestralny MLOps"
+requires-python = ">=3.12"
+
+[tool.ruff]
+line-length = 88
+target-version = "py312"
+
+[tool.ruff.lint]
+# E/W - styl, F - bledy (np. F401 nieuzywany import), I - kolejnosc importow
+select = ["E", "W", "F", "I"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+filterwarnings = [
+    "ignore:.*httpx.*:Warning",
+]

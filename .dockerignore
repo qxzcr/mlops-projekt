@@ -1,0 +1,17 @@
+.git
+.github
+.env
+.dvc/cache
+data/
+mlruns/
+mlartifacts/
+optuna.db
+tests/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+metrics.json
+best_params.json

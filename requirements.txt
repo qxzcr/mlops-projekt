@@ -1,0 +1,6 @@
+# Pelne srodowisko deweloperskie: API + trening + tuning + jakosc kodu
+-r requirements-api.txt
+optuna==5.1.0
+ruff==0.17.6
+pytest==9.2.0
+httpx==0.29.0

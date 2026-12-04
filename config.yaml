@@ -1,0 +1,30 @@
+# Konfiguracja projektu - jedno zrodlo prawdy dla API oraz skryptow
+# train.py, tune.py i evaluate.py. Wartosci zalezne od srodowiska
+# (adres MLflow, adres bazy) nadpisuja zmienne MLFLOW_URI i DATABASE_URL.
+
+mlflow:
+  tracking_uri: http://127.0.0.1:5000
+  eksperyment: klasyfikacja-raka-piersi
+
+model:
+  nazwa: klasyfikator-raka-piersi
+  alias: champion
+  liczba_cech: 30
+
+dane:
+  test_size: 0.2
+  random_state: 42
+
+trening:
+  # Hiperparametry RandomForestClassifier uzywane przez make train
+  n_estimators: 200
+  max_depth: 8
+  min_samples_split: 2
+
+tuning:
+  n_trials: 5
+  cv_folds: 5
+  metryka: f1
+
+ewaluacja:
+  plik_metryk: metrics.json

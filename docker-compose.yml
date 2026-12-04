@@ -1,0 +1,77 @@
+# Uklad trzech uslug: PostgreSQL, serwer MLflow i API projektu.
+# Sekrety pochodza z pliku .env (wzor zmiennych: .env.example).
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: mlflow
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: mlflow
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      # Tworzy baze mlflow_metadane przy pierwszej inicjalizacji wolumenu
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mlflow -d mlflow"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    # Brak sekcji ports: baza osiagalna tylko wewnatrz sieci Compose
+
+  mlflow:
+    build: ./docker/mlflow
+    image: projekt-mlflow:3.14.0
+    # Metadane w PostgreSQL, artefakty w wolumenie mlflow-data (z laboratorium 3).
+    # Prefiks postgresql+psycopg2 wskazuje sterownik jawnie - SQLAlchemy 2.1
+    # domyslnie szuka sterownika psycopg (v3), ktorego obraz nie zawiera.
+    command: >
+      mlflow server
+      --host 0.0.0.0
+      --port 5000
+      --backend-store-uri postgresql+psycopg2://mlflow:${POSTGRES_PASSWORD}@db:5432/mlflow_metadane
+      --artifacts-destination /mlflow/artifacts
+      --cors-allowed-origins "*"
+      --allowed-hosts "localhost:*,127.0.0.1:*,host.docker.internal:*,mlflow:*"
+    ports:
+      - "5000:5000"
+    volumes:
+      - mlflow-data:/mlflow
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 15s
+
+  api:
+    build: .
+    # Nazwa rejestrowa obrazu w Docker Hub (uzytkownik/repozytorium:znacznik)
+    image: ${DOCKERHUB_USER:-student}/projekt-api:latest
+    ports:
+      - "8000:8000"
+    environment:
+      MLFLOW_URI: http://mlflow:5000
+      # "db" to nazwa uslugi rozwiazywana przez DNS sieci Compose
+      DATABASE_URL: postgresql://mlflow:${POSTGRES_PASSWORD}@db:5432/mlflow
+    depends_on:
+      mlflow:
+        condition: service_healthy
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 20s
+
+volumes:
+  # Wolumen z laboratorium 3 - zarzadzany poza Compose (docker volume create mlflow-data)
+  mlflow-data:
+    external: true
+  # Wolumen bazy - usuwany przez "docker compose down -v"
+  postgres-data:
