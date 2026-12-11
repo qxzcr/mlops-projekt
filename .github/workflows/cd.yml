@@ -44,6 +44,6 @@ jobs:
           exit-code: "1"
           # Pominiecie podatnosci, dla ktorych nie istnieje jeszcze poprawka
           ignore-unfixed: true
+          trivyignores: .trivyignore
           vuln-type: os,library
           severity: CRITICAL,HIGH
-          
